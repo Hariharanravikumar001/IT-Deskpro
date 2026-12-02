@@ -13,9 +13,12 @@ export interface AuthContext {
   departmentId?: string;
 }
 
+export type MailSender = (opts: { to: string; subject: string; content: string }) => Promise<boolean>;
+
 export interface AppRequest extends Request {
   store: IDataStore;
   auth?: AuthContext;
+  sendMail?: MailSender;
 }
 
 declare global {
@@ -24,6 +27,7 @@ declare global {
     interface Request {
       store: IDataStore;
       auth?: AuthContext;
+      sendMail?: MailSender;
     }
   }
 }

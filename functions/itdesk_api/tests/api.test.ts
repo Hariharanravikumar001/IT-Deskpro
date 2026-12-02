@@ -93,6 +93,68 @@ describe('ITDeskpro Enterprise API, RBAC & Multi-Tenant Security', () => {
       .set('X-ITDesk-Auth', loginWithMfa.body.data.token);
     expect(meCustomHeader.status).toBe(200);
     expect(meCustomHeader.body.data.user.email).toBe('owner@acme.com');
+
+    // Google pre-flight check (registered vs unregistered)
+    const googleKnown = await request(app).post('/api/v1/auth/google/check').send({ email: 'owner@acme.com' });
+    expect(googleKnown.status).toBe(200);
+    expect(googleKnown.body.data.registered).toBe(true);
+
+    const googleUnknown = await request(app).post('/api/v1/auth/google/check').send({ email: 'newuser@gmail.com' });
+    expect(googleUnknown.status).toBe(200);
+    expect(googleUnknown.body.data.registered).toBe(false);
+
+    // 6-digit OTP Forgot Password flow (database verification -> 6-digit OTP -> OTP verify -> password reset)
+    const unknownOtp = await request(app).post('/api/v1/auth/forgot-password').send({ email: 'nobody@acme.com' });
+    expect(unknownOtp.status).toBe(404);
+
+    const sentMail: Array<{ to: string; subject: string; content: string }> = [];
+    const mailApp = createApp(store, async (opts) => {
+      sentMail.push(opts);
+      return true;
+    });
+
+    const otpReq = await request(mailApp).post('/api/v1/auth/forgot-password').send({ email: 'owner@acme.com' });
+    expect(otpReq.status).toBe(200);
+    expect(otpReq.body.data.email_verified_in_db).toBe(true);
+    expect(otpReq.body.data.email_sent).toBe(true);
+    expect(sentMail).toHaveLength(1);
+    const otpMatch = sentMail[0].content.match(/\b(\d{6})\b/);
+    expect(otpMatch).toBeTruthy();
+    const otpCode = otpMatch![1];
+
+    const badOtp = await request(mailApp)
+      .post('/api/v1/auth/verify-reset-otp')
+      .send({ email: 'owner@acme.com', otp: '000000' });
+    expect(badOtp.status).toBe(400);
+
+    const skipReset = await request(mailApp)
+      .post('/api/v1/auth/reset-password')
+      .send({ email: 'owner@acme.com', newPassword: 'NewStrongPassword123!' });
+    expect(skipReset.status).toBe(400);
+
+    const goodOtp = await request(mailApp)
+      .post('/api/v1/auth/verify-reset-otp')
+      .send({ email: 'owner@acme.com', otp: otpCode });
+    expect(goodOtp.status).toBe(200);
+    expect(goodOtp.body.data.verified).toBe(true);
+
+    const resetDone = await request(mailApp).post('/api/v1/auth/reset-password').send({
+      email: 'owner@acme.com',
+      resetSessionToken: goodOtp.body.data.resetSessionToken,
+      newPassword: 'NewStrongPassword123!',
+    });
+    expect(resetDone.status).toBe(200);
+    expect(resetDone.body.data.reset).toBe(true);
+
+    const oldPwLogin = await request(mailApp)
+      .post('/api/v1/auth/login')
+      .send({ email: 'owner@acme.com', password: 'StrongPassword123!', mfaCode: '123456' });
+    expect(oldPwLogin.status).toBe(401);
+
+    const newPwLogin = await request(mailApp)
+      .post('/api/v1/auth/login')
+      .send({ email: 'owner@acme.com', password: 'NewStrongPassword123!', mfaCode: '123456' });
+    expect(newPwLogin.status).toBe(200);
   });
 
   it('enforces strict cross-tenant isolation across organizations', async () => {

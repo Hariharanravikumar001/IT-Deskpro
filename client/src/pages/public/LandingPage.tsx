@@ -5,14 +5,19 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   Database,
+  KeyRound,
   Layers,
   Lock,
+  Menu,
   Network,
   Server,
   ShieldCheck,
+  Sparkles,
   Ticket,
   Workflow,
+  X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -33,87 +38,161 @@ const FAQS = [
     q: 'Which Zoho services integrate with ITDesk Pro?',
     a: 'Zoho Catalyst powers the core backend, Data Store, and Stratus storage. Modular adapters support Zoho Cliq, Assist, Desk, Directory, CRM, Analytics, WorkDrive, and SalesIQ when authorized.',
   },
+  {
+    q: 'How do Google Login and Password Recovery work?',
+    a: 'Google Sign-In automatically logs in existing verified accounts or redirects new Gmail users directly to workspace registration. Forgot Password verifies your email against Catalyst Data Store, sends a 6-digit OTP, and unlocks password reset only after OTP verification.',
+  },
+];
+
+const V2_PILLARS = [
+  {
+    pillar: 'Infrastructure Management',
+    items: 'Endpoint Management Center, Patch Management, Configuration Drift Detection, Backup & DR Center, Capacity Planning',
+  },
+  {
+    pillar: 'Advanced Service Desk',
+    items: 'Omnichannel Intake, Ticket Merge & Split, Intelligent Routing, Major Incident Comms Portal, Automated Fulfillment',
+  },
+  {
+    pillar: 'Security & Identity',
+    items: 'Identity Lifecycle (JML), MFA Enrollment Tracking, Policy Acknowledgement, Device Compliance, Security Exceptions',
+  },
+  {
+    pillar: 'Business Operations',
+    items: 'IT Project Management, Budget Forecasting, Vendor SLA Monitoring, Service Availability Reporting, Knowledge Certification',
+  },
+  {
+    pillar: 'Employee Experience',
+    items: 'Employee IT Timeline, Smart Recommendations, Structured Surveys, Mobile Tech Workspace, Service Status Subscriptions',
+  },
+  {
+    pillar: 'Differentiating Intelligence',
+    items: 'IT Troubleshooting Lab, Knowledge Graph, Service Simulator (Simulated), Resolution Quality Scoring, Digital Twin',
+  },
 ];
 
 export const LandingPage: React.FC = () => {
+  const [navOpen, setNavOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [contactSent, setContactSent] = useState(false);
 
+  function jumpTo(e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) {
+    e.preventDefault();
+    setNavOpen(false);
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   return (
     <div id="home">
-      {/* Navigation */}
-      <header className="landing-nav">
-        <div
-          className="container"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 24px', gap: 16, flexWrap: 'wrap' }}
-        >
-          <a href="#home" style={{ fontWeight: 800, fontSize: 18, color: 'var(--text-primary)', textDecoration: 'none' }}>
-            ITDesk <span style={{ color: 'var(--brand-primary)' }}>Pro</span>
-          </a>
-          <nav style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 13, fontWeight: 500 }} aria-label="Public navigation">
-            <a href="#home">Home</a>
-            <a href="#features">Features</a>
-            <a href="#solutions">Solutions</a>
-            <a href="#it-services">IT Services</a>
-            <a href="#integrations">Integrations</a>
-            <a href="#resources">Resources</a>
-            <a href="#about-us">About Us</a>
-            <a href="#contact">Contact</a>
-          </nav>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <Link to="/login" className="btn btn-secondary btn-sm">
-              Sign In
-            </Link>
-            <Link to="/register" className="btn btn-primary btn-sm">
-              Get Started
-            </Link>
+      {/* Responsive Bootstrap 5 Navigation Bar */}
+      <header className="landing-nav sticky-top bg-white border-bottom shadow-sm">
+        <nav className="navbar navbar-expand-lg navbar-light bg-white py-2" aria-label="Public navigation">
+          <div className="container">
+            <a
+              className="navbar-brand fw-bold d-flex align-items-center gap-2"
+              href="#home"
+              onClick={(e) => jumpTo(e, 'home')}
+              style={{ color: 'var(--text-primary)' }}
+            >
+              <ShieldCheck size={20} color="var(--brand-primary)" />
+              <span>
+                ITDesk <span style={{ color: 'var(--brand-primary)' }}>Pro</span>
+              </span>
+            </a>
+
+            <button
+              className="navbar-toggler"
+              type="button"
+              aria-controls="publicNavbar"
+              aria-expanded={navOpen}
+              aria-label="Toggle navigation"
+              onClick={() => setNavOpen((prev) => !prev)}
+            >
+              {navOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            <div className={`collapse navbar-collapse ${navOpen ? 'show' : ''}`} id="publicNavbar">
+              <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1" style={{ fontSize: 13, fontWeight: 500 }}>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#home" onClick={(e) => jumpTo(e, 'home')}>Home</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#features" onClick={(e) => jumpTo(e, 'features')}>Features</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#solutions" onClick={(e) => jumpTo(e, 'solutions')}>Solutions</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#it-services" onClick={(e) => jumpTo(e, 'it-services')}>IT Services</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#integrations" onClick={(e) => jumpTo(e, 'integrations')}>Integrations</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#v2-roadmap" onClick={(e) => jumpTo(e, 'v2-roadmap')}>Enterprise V2</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#resources" onClick={(e) => jumpTo(e, 'resources')}>Pricing</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#about-us" onClick={(e) => jumpTo(e, 'about-us')}>FAQ</a></li>
+                <li className="nav-item"><a className="nav-link text-nowrap" href="#contact" onClick={(e) => jumpTo(e, 'contact')}>Contact</a></li>
+              </ul>
+              <div className="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 mt-2 mt-lg-0 flex-shrink-0">
+                <Link to="/accept-invite" className="btn btn-secondary btn-sm text-nowrap">Accept Invite</Link>
+                <Link to="/login" className="btn btn-secondary btn-sm text-nowrap">Sign In</Link>
+                <Link to="/register" className="btn btn-primary btn-sm text-nowrap">Get Started</Link>
+              </div>
+            </div>
           </div>
-        </div>
+        </nav>
       </header>
 
       {/* 1. Hero Section */}
-      <section className="section" style={{ paddingTop: 72, paddingBottom: 64 }}>
-        <div className="container two-col" style={{ alignItems: 'center' }}>
-          <div>
-            <span className="badge badge-info" style={{ marginBottom: 12 }}>
-              Built on Zoho Catalyst Serverless + Data Store + Stratus
-            </span>
-            <h1 style={{ fontSize: 40, lineHeight: 1.15, margin: '0 0 16px' }}>
-              Enterprise IT Service Management &amp; Infrastructure Support, Unified.
-            </h1>
-            <p style={{ fontSize: 16, color: 'var(--text-secondary)', marginBottom: 24 }}>
-              ITDesk Pro gives IT managers, service desk engineers, infrastructure teams, and employees one
-              multi-tenant ITSM command center covering tickets, incidents, SLAs, CMDB, asset lifecycle,
-              changes, and compliance.
-            </p>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Link to="/register" className="btn btn-primary">
-                Get Started Free
-              </Link>
-              <Link to="/login" className="btn btn-secondary">
-                Sign In to Workspace
-              </Link>
+      <section className="section py-5">
+        <div className="container">
+          <div className="row align-items-center g-4">
+            <div className="col-12 col-lg-7">
+              <span className="badge badge-info mb-3">
+                Built on Zoho Catalyst Serverless + Data Store + Stratus
+              </span>
+              <h1 className="fw-bold mb-3" style={{ fontSize: 'clamp(1.9rem, 3.6vw, 2.65rem)', lineHeight: 1.15 }}>
+                Enterprise IT Service Management &amp; Infrastructure Support, Unified.
+              </h1>
+              <p className="mb-4" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>
+                ITDesk Pro gives IT managers, service desk engineers, security administrators, and employees one
+                multi-tenant ITSM command center covering tickets, incidents, predictive SLAs, CMDB blast radius,
+                PAM governance, asset intelligence, and 6-language employee self-service.
+              </p>
+              <div className="d-flex flex-wrap gap-2 mb-3">
+                <Link to="/register" className="btn btn-primary">Get Started Free</Link>
+                <Link to="/login" className="btn btn-secondary">Sign In / Google Workspace</Link>
+                <Link to="/forgot-password" className="btn btn-secondary">6-Digit OTP Recovery</Link>
+              </div>
+              <div className="d-flex flex-wrap gap-3 muted" style={{ fontSize: 12 }}>
+                <span>✓ 17-Role RBAC &amp; Tenant Isolation</span>
+                <span>✓ Human-Reviewed AI Assistants</span>
+                <span>✓ Real Catalyst Data Store Persistence</span>
+              </div>
             </div>
-          </div>
 
-          <div className="card" style={{ padding: 24 }}>
-            <div style={{ fontWeight: 600, marginBottom: 14 }}>Platform Architecture Highlights</div>
-            <div className="kpi-grid" style={{ marginBottom: 0 }}>
-              <div className="card" style={{ padding: 14, background: 'var(--bg-subtle)' }}>
-                <div className="muted">RBAC Governance</div>
-                <div style={{ fontSize: 22, fontWeight: 700 }}>17 Roles</div>
-              </div>
-              <div className="card" style={{ padding: 14, background: 'var(--bg-subtle)' }}>
-                <div className="muted">ITIL Modules</div>
-                <div style={{ fontSize: 22, fontWeight: 700 }}>25 Modules</div>
-              </div>
-              <div className="card" style={{ padding: 14, background: 'var(--bg-subtle)' }}>
-                <div className="muted">Tenant Isolation</div>
-                <div style={{ fontSize: 22, fontWeight: 700 }}>Enforced</div>
-              </div>
-              <div className="card" style={{ padding: 14, background: 'var(--bg-subtle)' }}>
-                <div className="muted">Backend Engine</div>
-                <div style={{ fontSize: 22, fontWeight: 700 }}>Catalyst</div>
+            <div className="col-12 col-lg-5">
+              <div className="card p-4">
+                <div className="fw-semibold mb-3 d-flex align-items-center gap-2">
+                  <Activity size={18} color="var(--brand-primary)" />
+                  <span>Platform Architecture Highlights</span>
+                </div>
+                <div className="row g-3">
+                  <div className="col-6">
+                    <div className="card p-3 h-100" style={{ background: 'var(--bg-subtle)' }}>
+                      <div className="muted">RBAC Governance</div>
+                      <div className="fs-4 fw-bold">17 Roles</div>
+                    </div>
+                  </div>
+                  <div className="col-6">
+                    <div className="card p-3 h-100" style={{ background: 'var(--bg-subtle)' }}>
+                      <div className="muted">Live Modules</div>
+                      <div className="fs-4 fw-bold">53 Active</div>
+                    </div>
+                  </div>
+                  <div className="col-6">
+                    <div className="card p-3 h-100" style={{ background: 'var(--bg-subtle)' }}>
+                      <div className="muted">Data Tables</div>
+                      <div className="fs-4 fw-bold">49 Tables</div>
+                    </div>
+                  </div>
+                  <div className="col-6">
+                    <div className="card p-3 h-100" style={{ background: 'var(--bg-subtle)' }}>
+                      <div className="muted">Backend Engine</div>
+                      <div className="fs-4 fw-bold">Catalyst</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -121,304 +200,380 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 2. Product Overview */}
-      <section className="section section-alt" id="features">
+      <section className="section section-alt py-5" id="features">
         <div className="container">
-          <h2 style={{ marginTop: 0 }}>Product Overview</h2>
-          <p className="muted" style={{ maxWidth: 740, marginBottom: 24 }}>
+          <h2 className="mt-0">Product Overview</h2>
+          <p className="muted mb-4" style={{ maxWidth: 760 }}>
             Designed for organizations outgrowing fragmented spreadsheets and disconnected inbox queues, ITDesk Pro
-            aligns service desk intake with infrastructure visibility, CMDB dependency mapping, and executive SLA governance.
+            aligns service desk intake with infrastructure visibility, CMDB dependency mapping, security governance,
+            and executive SLA scorecards.
           </p>
-          <div className="kpi-grid">
-            <div className="card">
-              <Ticket size={22} color="var(--brand-primary)" />
-              <h4>Centralized Service Desk</h4>
-              <p className="muted">Omni-category intake, duplicate detection, SLA timers, and Stratus file attachments.</p>
+          <div className="row g-3">
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <Ticket size={22} color="var(--brand-primary)" />
+                <h4 className="mt-2">Centralized Service Desk</h4>
+                <p className="muted mb-0">AI triage &amp; duplicate detection, SLA breach prediction, KB draft generation, and Stratus file attachments.</p>
+              </div>
             </div>
-            <div className="card">
-              <Layers size={22} color="var(--brand-primary)" />
-              <h4>CMDB &amp; Impact Mapping</h4>
-              <p className="muted">Map servers, network gear, licenses, and services to assess change blast radius.</p>
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <Layers size={22} color="var(--brand-primary)" />
+                <h4 className="mt-2">CMDB &amp; Ops Command</h4>
+                <p className="muted mb-0">Map servers, network gear, licenses, and services to assess change blast radius and auto-correlate monitoring events.</p>
+              </div>
             </div>
-            <div className="card">
-              <ShieldCheck size={22} color="var(--brand-primary)" />
-              <h4>Audit &amp; Compliance Ready</h4>
-              <p className="muted">Immutable audit trails, multi-level CAB approvals, and exportable compliance reports.</p>
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <ShieldCheck size={22} color="var(--brand-primary)" />
+                <h4 className="mt-2">PAM, Security &amp; Audit</h4>
+                <p className="muted mb-0">JIT privileged access without self-approval, CVEs, access certifications, SOC2/ISO27001 evidence, and CSV audit trails.</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 3. IT Challenges and Solutions */}
-      <section className="section" id="solutions">
+      <section className="section py-5" id="solutions">
         <div className="container">
-          <h2 style={{ marginTop: 0 }}>IT Challenges &amp; Practical Solutions</h2>
-          <div className="two-col">
-            <div className="card">
-              <h4>Fragmented Support &amp; Missed SLAs</h4>
-              <p className="muted">
-                <strong>Solution:</strong> Automated priority SLA deadlines, business-hour policies, and Catalyst Cron
-                breach escalations keep every team accountable.
-              </p>
+          <h2 className="mt-0 mb-4">IT Challenges &amp; Practical Solutions</h2>
+          <div className="row g-3">
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <h4>Fragmented Support &amp; Missed SLAs</h4>
+                <p className="muted mb-0">
+                  <strong>Solution:</strong> Automated priority SLA deadlines, predictive breach watchlists (&gt;=75% elapsed), and Catalyst Cron
+                  escalations keep every queue accountable.
+                </p>
+              </div>
             </div>
-            <div className="card">
-              <h4>Blind Infrastructure Changes</h4>
-              <p className="muted">
-                <strong>Solution:</strong> Required risk assessment, rollback plans, CAB approvals, and CMDB dependency
-                checks reduce production outage risk.
-              </p>
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <h4>Blind Infrastructure Changes</h4>
+                <p className="muted mb-0">
+                  <strong>Solution:</strong> Required risk assessment, rollback plans, CAB approvals, and CMDB downstream blast radius checks
+                  reduce production outage risk.
+                </p>
+              </div>
             </div>
-            <div className="card">
-              <h4>Uncontrolled Shadow Assets &amp; Licenses</h4>
-              <p className="muted">
-                <strong>Solution:</strong> Full hardware lifecycle tracking, license seat utilization, warranty alerts,
-                and procurement workflows.
-              </p>
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <h4>Uncontrolled Assets, Licenses &amp; Budgets</h4>
+                <p className="muted mb-0">
+                  <strong>Solution:</strong> Hardware lifecycle EOL forecasting, over/under-allocated license compliance checks, equipment loaner conflict
+                  detection, and IT budget variance tracking.
+                </p>
+              </div>
             </div>
-            <div className="card">
-              <h4>Manual Onboarding &amp; Offboarding</h4>
-              <p className="muted">
-                <strong>Solution:</strong> Structured HR-to-IT provisioning and access revocation checklists eliminate
-                lingering permissions.
-              </p>
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <h4>Manual Onboarding, Offboarding &amp; PAM Risks</h4>
+                <p className="muted mb-0">
+                  <strong>Solution:</strong> Interactive HR-to-IT checklists, JIT privileged access approvals, and peer access certification campaigns eliminate
+                  lingering standing permissions.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Key Feature Highlights & 5. How ITDesk Pro Works */}
-      <section className="section section-alt" id="it-services">
+      {/* 4 & 5. Key Feature Highlights & Operational Workflow */}
+      <section className="section section-alt py-5" id="it-services">
         <div className="container">
-          <h2 style={{ marginTop: 0 }}>Key Feature Highlights &amp; Operational Workflow</h2>
-          <div className="kpi-grid" style={{ marginBottom: 28 }}>
-            <div className="card"><strong>Incident &amp; Major Incident</strong><p className="muted">Impact/urgency scoring and commander bridge coordination.</p></div>
-            <div className="card"><strong>Problem &amp; Known Errors</strong><p className="muted">Root cause analysis linked directly to recurring incidents.</p></div>
-            <div className="card"><strong>Network &amp; Server Ops</strong><p className="muted">IPAM, VLANs, server specs, and preventive maintenance.</p></div>
-            <div className="card"><strong>Vendors &amp; Procurement</strong><p className="muted">Contract expiry monitoring, vendor SLAs, and PR approvals.</p></div>
+          <h2 className="mt-0 mb-4">Key Feature Highlights &amp; Operational Workflow</h2>
+          <div className="row g-3 mb-4">
+            <div className="col-12 col-sm-6 col-lg-3"><div className="card h-100"><strong>Incident &amp; Correlation</strong><p className="muted mb-0 mt-1">Impact/urgency scoring, commander bridge, and automatic cluster correlation.</p></div></div>
+            <div className="col-12 col-sm-6 col-lg-3"><div className="card h-100"><strong>Problem, KEDB &amp; AI RCA</strong><p className="muted mb-0 mt-1">Root cause drafts linked to recent changes and known error workarounds.</p></div></div>
+            <div className="col-12 col-sm-6 col-lg-3"><div className="card h-100"><strong>Walk-Up &amp; Equipment Loaners</strong><p className="muted mb-0 mt-1">Book in-person/remote IT sessions and reserve loaners with conflict protection.</p></div></div>
+            <div className="col-12 col-sm-6 col-lg-3"><div className="card h-100"><strong>Workforce &amp; Scorecards</strong><p className="muted mb-0 mt-1">Engineer skill/workload routing, EXS metrics, and service health grades.</p></div></div>
           </div>
           <div className="card">
-            <h3 style={{ marginTop: 0 }}>How ITDesk Pro Works</h3>
-            <div className="form-grid">
-              <div><strong>1. Employee Intake</strong><p className="muted">Employees submit tickets or service catalog requests from the self-service portal.</p></div>
-              <div><strong>2. AI &amp; Rule Triage</strong><p className="muted">Automation rules and AI triage classify, check duplicates, and attach SLA clocks.</p></div>
-              <div><strong>3. Specialist Resolution</strong><p className="muted">L1–L3, Network, System, or Security engineers resolve with CMDB &amp; KB guidance.</p></div>
-              <div><strong>4. Audit &amp; Analytics</strong><p className="muted">Every state change is logged for compliance and rolled into real-time operational KPIs.</p></div>
+            <h3 className="mt-0 mb-3">How ITDesk Pro Works</h3>
+            <div className="row g-3">
+              <div className="col-12 col-sm-6 col-lg-3"><strong>1. Multilingual Intake</strong><p className="muted mb-0">Employees use 6 languages, Conversational Virtual Assistant, or Catalog templates.</p></div>
+              <div className="col-12 col-sm-6 col-lg-3"><strong>2. AI &amp; Event Triage</strong><p className="muted mb-0">Monitoring alerts and AI triage classify, correlate, and attach SLA clocks.</p></div>
+              <div className="col-12 col-sm-6 col-lg-3"><strong>3. Human-Approved Execution</strong><p className="muted mb-0">Engineers use Copilot diagnostics and explicitly authorized Runbooks.</p></div>
+              <div className="col-12 col-sm-6 col-lg-3"><strong>4. Audit, EXS &amp; Governance</strong><p className="muted mb-0">Immutable audit evidence, CSAT feedback, and Catalyst Data Store analytics.</p></div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 6, 7, 8: Role Dashboard Previews */}
-      <section className="section">
+      <section className="section py-5">
         <div className="container">
-          <h2 style={{ marginTop: 0 }}>Purpose-Built Experiences for Every Role</h2>
-          <div className="kpi-grid">
-            <div className="card">
-              <span className="badge badge-info">6. Employee Self-Service Preview</span>
-              <h4 style={{ marginBottom: 6 }}>Fast Intake &amp; Transparency</h4>
-              <p className="muted">Request laptops, software, or access; search troubleshooting KB articles; grant remote support consent; rate closed tickets.</p>
+          <h2 className="mt-0 mb-4">Purpose-Built Experiences for Every Role</h2>
+          <div className="row g-3">
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <span className="badge badge-info mb-2">6. Employee Self-Service Preview</span>
+                <h4 className="mb-2">Fast Intake &amp; Transparency</h4>
+                <p className="muted mb-0">Conversational Virtual Assistant, multilingual portal, service catalog requests, remote support consent, appointments, and CSAT ratings.</p>
+              </div>
             </div>
-            <div className="card">
-              <span className="badge badge-warning">7. IT Engineer Dashboard Preview</span>
-              <h4 style={{ marginBottom: 6 }}>Triage, CMDB &amp; Diagnostics</h4>
-              <p className="muted">Prioritized queue sorted by SLA breach proximity, internal engineering notes, problem linking, and AI-drafted resolution guidance.</p>
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <span className="badge badge-warning mb-2">7. IT Engineer Dashboard Preview</span>
+                <h4 className="mb-2">Triage, CMDB &amp; AI Copilot</h4>
+                <p className="muted mb-0">SLA-sorted queue, internal notes, AI Troubleshooting Copilot, AI RCA assistant, one-click Draft KB generation, and authorized runbooks.</p>
+              </div>
             </div>
-            <div className="card">
-              <span className="badge badge-success">8. IT Manager Dashboard Preview</span>
-              <h4 style={{ marginBottom: 6 }}>SLAs, CAB &amp; Asset Intelligence</h4>
-              <p className="muted">Live SLA compliance rate, major incident command center, pending change/procurement approvals, and license cost optimization.</p>
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <span className="badge badge-success mb-2">8. IT Manager Dashboard Preview</span>
+                <h4 className="mb-2">Command Center, PAM &amp; Budgets</h4>
+                <p className="muted mb-0">Predictive SLA watchlists, monitoring event stream, CAB blast radius, license savings, engineer utilization, and A–D service scorecards.</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 9, 10, 11, 12: Integrations, Automation, AI, Security */}
-      <section className="section section-alt" id="integrations">
-        <div className="container two-col">
-          <div className="card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Network size={20} color="var(--brand-primary)" />
-              <h3 style={{ margin: 0 }}>9. Zoho Ecosystem Integrations</h3>
+      <section className="section section-alt py-5" id="integrations">
+        <div className="container">
+          <div className="row g-3">
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <Network size={20} color="var(--brand-primary)" />
+                  <h3 className="m-0 fs-5">9. Zoho Ecosystem Integrations</h3>
+                </div>
+                <p className="muted mb-0">
+                  Powered natively by Zoho Catalyst (Functions, Data Store, Stratus, Mail, Crons), with modular
+                  adapters for Zoho Cliq, Zoho Assist, Zoho Desk, Zoho Directory, Zoho CRM, Analytics, WorkDrive, and SalesIQ
+                  reporting real connection status without fabricated metrics.
+                </p>
+              </div>
             </div>
-            <p className="muted">
-              Powered natively by Zoho Catalyst (Functions, Data Store, Stratus, Crons, API Gateway), with modular
-              adapters for Zoho Cliq, Zoho Assist, Zoho Desk, Zoho Directory, Zoho CRM, Analytics, WorkDrive, and SalesIQ
-              when authorized in your organization.
-            </p>
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <Workflow size={20} color="var(--brand-primary)" />
+                  <h3 className="m-0 fs-5">10. Workflow Automation &amp; Runbooks</h3>
+                </div>
+                <p className="muted mb-0">
+                  Configure event-driven triage rules alongside human-authorized operational Runbooks that enforce
+                  approver/security signoff and immutable execution logs.
+                </p>
+              </div>
+            </div>
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <Bot size={20} color="var(--brand-primary)" />
+                  <h3 className="m-0 fs-5">11. AI-Assisted Support (Human-Reviewed)</h3>
+                </div>
+                <p className="muted mb-0">
+                  Suggests triage categories, duplicate incidents, RCA candidates, diagnostic Copilot steps, and KB drafts—always
+                  requiring human review before publishing or modifying production state.
+                </p>
+              </div>
+            </div>
+            <div className="col-12 col-md-6">
+              <div className="card h-100">
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <Lock size={20} color="var(--brand-primary)" />
+                  <h3 className="m-0 fs-5">12. Enterprise Security &amp; Zero-Trust RBAC</h3>
+                </div>
+                <p className="muted mb-0">
+                  Server-enforced 17-role RBAC, tenant-isolated Data Store access, Google Sign-In routing, 6-digit Email OTP
+                  password recovery, MFA support, PAM separation of duties, and CSV audit exports.
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Workflow size={20} color="var(--brand-primary)" />
-              <h3 style={{ margin: 0 }}>10. Workflow Automation Builder</h3>
+        </div>
+      </section>
+
+      {/* Enterprise V2 Roadmap Section */}
+      <section className="section py-5" id="v2-roadmap">
+        <div className="container">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span className="badge badge-warning mb-2"><Sparkles size={12} className="me-1" /> PRD V2 Roadmap (Planned Expansion)</span>
+              <h2 className="m-0">Enterprise Capability Expansion V2 (30 Planned Modules)</h2>
             </div>
-            <p className="muted">
-              Configure event-driven rules on ticket creation, updates, or SLA breaches to auto-escalate priorities,
-              route queues, and trigger notification alerts without brittle scripts.
-            </p>
+            <span className="muted">Defined in Enterprise PRD V2 (implemented incrementally in Waves 1–4)</span>
           </div>
-          <div className="card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Bot size={20} color="var(--brand-primary)" />
-              <h3 style={{ margin: 0 }}>11. AI-Assisted Support (Human-Reviewed)</h3>
-            </div>
-            <p className="muted">
-              Suggests categories, priorities, matching KB articles, and duplicate incidents while enforcing human
-              verification before any critical action executes.
-            </p>
-          </div>
-          <div className="card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Lock size={20} color="var(--brand-primary)" />
-              <h3 style={{ margin: 0 }}>12. Enterprise Security &amp; Compliance</h3>
-            </div>
-            <p className="muted">
-              Server-enforced 17-role RBAC, strict multi-tenant org isolation, scrypt password hashing, HMAC session
-              tokens, MFA support, rate limiting, and immutable CSV-exportable audit logs.
-            </p>
+          <div className="row g-3">
+            {V2_PILLARS.map((p) => (
+              <div key={p.pillar} className="col-12 col-md-6 col-lg-4">
+                <div className="card h-100">
+                  <h4 className="fs-6 fw-bold mb-2">{p.pillar}</h4>
+                  <p className="muted mb-0" style={{ fontSize: 13 }}>{p.items}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* 13. Pricing Plans */}
-      <section className="section" id="resources">
+      <section className="section section-alt py-5" id="resources">
         <div className="container">
-          <h2 style={{ marginTop: 0 }}>13. Flexible Subscription Plans</h2>
-          <p className="muted" style={{ marginBottom: 24 }}>
+          <h2 className="mt-0">13. Flexible Subscription Plans</h2>
+          <p className="muted mb-4">
             Start immediately on Free Starter with full core ITSM workflows. Upgrade only when your organization scales.
           </p>
-          <div className="kpi-grid">
-            <div className="card">
-              <h3>Free Starter</h3>
-              <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>$0 <span className="muted">/ org</span></div>
-              <ul style={{ paddingLeft: 18, color: 'var(--text-secondary)' }}>
-                <li>Core Ticketing &amp; Employee Portal</li>
-                <li>SLA Tracking &amp; Knowledge Base</li>
-                <li>Asset &amp; License Inventory</li>
-                <li>17-Role RBAC &amp; Audit Logs</li>
-              </ul>
+          <div className="row g-3">
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <h3>Free Starter</h3>
+                <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>$0 <span className="muted">/ org</span></div>
+                <ul className="ps-3" style={{ color: 'var(--text-secondary)' }}>
+                  <li>Core Ticketing &amp; Multilingual Portal</li>
+                  <li>SLA Tracking &amp; Knowledge Base</li>
+                  <li>Asset &amp; License Inventory</li>
+                  <li>17-Role RBAC &amp; Audit Logs</li>
+                </ul>
+                <Link to="/register" className="btn btn-primary btn-sm mt-auto">Start Free Workspace</Link>
+              </div>
             </div>
-            <div className="card" style={{ borderColor: 'var(--brand-primary)' }}>
-              <h3>Growth</h3>
-              <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>Future Plan</div>
-              <ul style={{ paddingLeft: 18, color: 'var(--text-secondary)' }}>
-                <li>Custom Workflow Automation</li>
-                <li>CMDB &amp; Business Impact Analysis</li>
-                <li>Procurement &amp; Vendor SLAs</li>
-                <li>Zoho Cliq &amp; Assist Adapters</li>
-              </ul>
+            <div className="col-12 col-md-4">
+              <div className="card h-100" style={{ borderColor: 'var(--brand-primary)' }}>
+                <h3>Growth</h3>
+                <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>Future Plan</div>
+                <ul className="ps-3" style={{ color: 'var(--text-secondary)' }}>
+                  <li>Automated Runbooks &amp; Event Intake</li>
+                  <li>CMDB &amp; Change Blast Radius</li>
+                  <li>Budgets, Vendors &amp; Procurement</li>
+                  <li>Zoho Cliq &amp; Assist Adapters</li>
+                </ul>
+                <Link to="/register" className="btn btn-secondary btn-sm mt-auto">Launch Free Trial</Link>
+              </div>
             </div>
-            <div className="card">
-              <h3>Enterprise</h3>
-              <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>Custom</div>
-              <ul style={{ paddingLeft: 18, color: 'var(--text-secondary)' }}>
-                <li>SSO / SAML &amp; Directory Sync</li>
-                <li>Dedicated Catalyst Environment</li>
-                <li>Compliance &amp; Executive BI</li>
-                <li>24/7 Major Incident Command</li>
-              </ul>
+            <div className="col-12 col-md-4">
+              <div className="card h-100">
+                <h3>Enterprise</h3>
+                <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>Custom</div>
+                <ul className="ps-3" style={{ color: 'var(--text-secondary)' }}>
+                  <li>Google / Directory SSO &amp; PAM JIT</li>
+                  <li>Dedicated Catalyst Environment</li>
+                  <li>SOC2 / ISO27001 Evidence Governance</li>
+                  <li>24/7 Major Incident Command</li>
+                </ul>
+                <a href="#contact" onClick={(e) => jumpTo(e, 'contact')} className="btn btn-secondary btn-sm mt-auto">Contact Sales</a>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 14. FAQ + About Us + Contact */}
-      <section className="section section-alt" id="about-us">
-        <div className="container two-col">
-          <div>
-            <h2 style={{ marginTop: 0 }}>14. Frequently Asked Questions</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {FAQS.map((item, idx) => (
-                <div className="card" key={item.q} style={{ padding: 14 }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                    style={{
-                      width: '100%',
-                      background: 'none',
-                      border: 'none',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      textAlign: 'left',
+      <section className="section py-5" id="about-us">
+        <div className="container">
+          <div className="row g-4">
+            <div className="col-12 col-lg-6">
+              <h2 className="mt-0 mb-3">14. Frequently Asked Questions</h2>
+              <div className="d-flex flex-column gap-2">
+                {FAQS.map((item, idx) => (
+                  <div className="card p-3" key={item.q}>
+                    <button
+                      type="button"
+                      aria-expanded={openFaq === idx}
+                      onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                      className="w-100 bg-transparent border-0 d-flex justify-content-between align-items-center fw-semibold text-start p-0"
+                    >
+                      <span>{item.q}</span>
+                      {openFaq === idx ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                    </button>
+                    {openFaq === idx && <p className="muted mb-0 mt-2">{item.a}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="col-12 col-lg-6">
+              <div id="contact" className="card h-100">
+                <h2 className="mt-0">About Us &amp; Enterprise Contact</h2>
+                <p className="muted">
+                  ITDesk Pro is engineered for reliability-focused IT departments running on Zoho Catalyst. Reach out for
+                  enterprise onboarding, Zoho integrations, or architecture guidance.
+                </p>
+                {contactSent ? (
+                  <div className="badge badge-success p-3">
+                    <CheckCircle2 size={16} className="me-2" /> Inquiry recorded. Sign up anytime to launch your tenant.
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setContactSent(true);
                     }}
                   >
-                    <span>{item.q}</span>
-                    {openFaq === idx ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </button>
-                  {openFaq === idx && <p className="muted" style={{ marginBottom: 0, marginTop: 8 }}>{item.a}</p>}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div id="contact" className="card">
-            <h2 style={{ marginTop: 0 }}>About Us &amp; Enterprise Contact</h2>
-            <p className="muted">
-              ITDesk Pro is engineered for reliability-focused IT departments running on Zoho Catalyst. Reach out for
-              enterprise onboarding or deployment guidance.
-            </p>
-            {contactSent ? (
-              <div className="badge badge-success" style={{ padding: '10px 14px' }}>
-                <CheckCircle2 size={16} style={{ marginRight: 6 }} /> Inquiry recorded. Sign up anytime to launch your tenant.
+                    <div className="field">
+                      <label htmlFor="c-name">Full Name</label>
+                      <input id="c-name" className="input" required placeholder="Alex Morgan" />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="c-email">Work Email</label>
+                      <input id="c-email" type="email" className="input" required placeholder="alex@company.com" />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="c-msg">Inquiry</label>
+                      <textarea id="c-msg" className="textarea" rows={3} required placeholder="Tell us about your IT team size..." />
+                    </div>
+                    <button type="submit" className="btn btn-primary">Send Message</button>
+                  </form>
+                )}
               </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setContactSent(true);
-                }}
-              >
-                <div className="field">
-                  <label htmlFor="c-name">Full Name</label>
-                  <input id="c-name" className="input" required placeholder="Alex Morgan" />
-                </div>
-                <div className="field">
-                  <label htmlFor="c-email">Work Email</label>
-                  <input id="c-email" type="email" className="input" required placeholder="alex@company.com" />
-                </div>
-                <div className="field">
-                  <label htmlFor="c-msg">Inquiry</label>
-                  <textarea id="c-msg" className="textarea" rows={3} required placeholder="Tell us about your IT team size..." />
-                </div>
-                <button type="submit" className="btn btn-primary">Send Message</button>
-              </form>
-            )}
+            </div>
           </div>
         </div>
       </section>
 
       {/* 15. Final CTA */}
-      <section className="section" style={{ textAlign: 'center' }}>
+      <section className="section section-alt py-5 text-center">
         <div className="container">
           <Database size={28} color="var(--brand-primary)" />
-          <h2 style={{ margin: '10px 0 8px' }}>Launch Your Organization’s ITDesk Pro Workspace Today</h2>
-          <p className="muted" style={{ maxWidth: 600, margin: '0 auto 20px' }}>
-            Create your isolated tenant in seconds, invite engineers and employees, and manage your entire IT lifecycle from Zoho Catalyst.
+          <h2 className="my-2">Launch Your Organization’s ITDesk Pro Workspace Today</h2>
+          <p className="muted mx-auto mb-4" style={{ maxWidth: 620 }}>
+            Create your isolated tenant in seconds, sign in with email or Google, and manage your entire IT lifecycle from Zoho Catalyst.
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+          <div className="d-flex justify-content-center flex-wrap gap-2">
             <Link to="/register" className="btn btn-primary">Create Organization Workspace</Link>
             <Link to="/login" className="btn btn-secondary">Sign In</Link>
+            <Link to="/forgot-password" className="btn btn-secondary"><KeyRound size={14} /> Reset Password via OTP</Link>
           </div>
         </div>
       </section>
 
-      {/* 16. Footer */}
-      <footer style={{ background: 'var(--bg-sidebar)', color: '#cbd5e1', padding: '32px 0' }}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <div style={{ fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Server size={16} /> ITDesk Pro
+      {/* 16. Multi-Column Responsive Footer */}
+      <footer style={{ background: 'var(--bg-sidebar)', color: '#cbd5e1', padding: '40px 0' }}>
+        <div className="container">
+          <div className="row g-4">
+            <div className="col-12 col-md-5">
+              <div className="fw-bold text-white d-flex align-items-center gap-2 mb-2">
+                <Server size={16} /> ITDesk Pro
+              </div>
+              <p className="mb-2" style={{ fontSize: 13, color: '#94a3b8' }}>
+                Enterprise IT Service Management &amp; Infrastructure Support Platform on Zoho Catalyst Serverless, Data Store &amp; Stratus.
+              </p>
+              <div className="d-flex align-items-center gap-2" style={{ fontSize: 12, color: '#94a3b8' }}>
+                <Clock size={14} /> Multi-Tenant SLA &amp; Governance Ready
+              </div>
             </div>
-            <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
-              Enterprise IT Service Management &amp; Infrastructure Support Platform on Zoho Catalyst
+            <div className="col-6 col-md-3">
+              <div className="fw-semibold text-white mb-2" style={{ fontSize: 13 }}>Platform</div>
+              <ul className="list-unstyled d-flex flex-column gap-1" style={{ fontSize: 13 }}>
+                <li><a href="#features" onClick={(e) => jumpTo(e, 'features')} style={{ color: '#cbd5e1' }}>Features</a></li>
+                <li><a href="#solutions" onClick={(e) => jumpTo(e, 'solutions')} style={{ color: '#cbd5e1' }}>Solutions</a></li>
+                <li><a href="#integrations" onClick={(e) => jumpTo(e, 'integrations')} style={{ color: '#cbd5e1' }}>Zoho Integrations</a></li>
+                <li><a href="#v2-roadmap" onClick={(e) => jumpTo(e, 'v2-roadmap')} style={{ color: '#cbd5e1' }}>Enterprise V2 Roadmap</a></li>
+              </ul>
             </div>
-          </div>
-          <div style={{ display: 'flex', gap: 20, fontSize: 13 }}>
-            <a href="#features" style={{ color: '#cbd5e1' }}>Features</a>
-            <a href="#integrations" style={{ color: '#cbd5e1' }}>Integrations</a>
-            <Link to="/login" style={{ color: '#cbd5e1' }}>Sign In</Link>
-            <Link to="/register" style={{ color: '#cbd5e1' }}>Get Started</Link>
+            <div className="col-6 col-md-4">
+              <div className="fw-semibold text-white mb-2" style={{ fontSize: 13 }}>Access &amp; Onboarding</div>
+              <ul className="list-unstyled d-flex flex-column gap-1" style={{ fontSize: 13 }}>
+                <li><Link to="/register" style={{ color: '#cbd5e1' }}>Create Organization Workspace</Link></li>
+                <li><Link to="/login" style={{ color: '#cbd5e1' }}>Sign In / Google Workspace</Link></li>
+                <li><Link to="/forgot-password" style={{ color: '#cbd5e1' }}>Forgot Password (6-Digit OTP)</Link></li>
+                <li><Link to="/accept-invite" style={{ color: '#cbd5e1' }}>Accept Employee Invitation</Link></li>
+              </ul>
+            </div>
           </div>
         </div>
       </footer>

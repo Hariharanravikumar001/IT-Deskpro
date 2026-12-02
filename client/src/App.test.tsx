@@ -4,7 +4,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { hasPermission, ROLE_DEFINITIONS, ROLES } from '../../shared/src/rbac';
 import { DataTable } from './components/ui/DataTable';
+import { AuthProvider } from './context/AuthContext';
 import { LOCALE_LABELS, PORTAL_COPY } from './i18n/translations';
+import { ForgotResetPasswordPage, LoginPage } from './pages/auth/AuthPages';
 import { LandingPage } from './pages/public/LandingPage';
 
 describe('ITDesk Pro Frontend UI & RBAC', () => {
@@ -22,6 +24,12 @@ describe('ITDesk Pro Frontend UI & RBAC', () => {
     const faqBtn = screen.getByRole('button', { name: /Can our IT team start without a paid subscription/i });
     fireEvent.click(faqBtn);
     expect(screen.getByText(/Free Starter plan includes core ticketing/i)).toBeInTheDocument();
+
+    const navToggle = screen.getByRole('button', { name: /Toggle navigation/i });
+    const navCollapse = document.getElementById('publicNavbar');
+    expect(navCollapse).not.toHaveClass('show');
+    fireEvent.click(navToggle);
+    expect(navCollapse).toHaveClass('show');
   });
 
   it('filters and sorts records in reusable DataTable', () => {
@@ -67,5 +75,30 @@ describe('ITDesk Pro Frontend UI & RBAC', () => {
       expect(PORTAL_COPY[loc].submitRequest.length).toBeGreaterThan(2);
       expect(PORTAL_COPY[loc].virtualAssistant.length).toBeGreaterThan(2);
     }
+  });
+
+  it('renders Google sign-in toggle and enforces 6-digit OTP step before password entry', () => {
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <LoginPage />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    const googleToggle = screen.getByRole('button', { name: /Continue with Google \(Gmail\)/i });
+    fireEvent.click(googleToggle);
+    expect(screen.getByLabelText(/Google \/ Gmail Address/i)).toBeInTheDocument();
+
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <ForgotResetPasswordPage />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    expect(screen.getByLabelText(/Registered Account Email/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/New Password/i)).not.toBeInTheDocument();
   });
 });

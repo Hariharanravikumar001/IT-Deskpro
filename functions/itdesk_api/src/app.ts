@@ -1,7 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { ROLE_DEFINITIONS, ROLES } from '../../../shared/src/rbac';
 import type { IDataStore } from './datastore/store';
-import { type AppRequest, createRateLimiter, sendError, sendSuccess } from './middleware/security';
+import { type AppRequest, type MailSender, createRateLimiter, sendError, sendSuccess } from './middleware/security';
 import { authRouter } from './routes/authRoutes';
 import { enterpriseExpansionRouter } from './routes/enterpriseExpansionRoutes';
 import { governanceRouter } from './routes/governanceRoutes';
@@ -10,7 +10,7 @@ import { opsAdminRouter } from './routes/opsAdminRoutes';
 import { orgUserRouter } from './routes/orgUserRoutes';
 import { ticketIncidentRouter } from './routes/ticketIncidentRoutes';
 
-export function createApp(store: IDataStore) {
+export function createApp(store: IDataStore, sendMail?: MailSender) {
   const app = express();
 
   app.use(express.json({ limit: '12mb' }));
@@ -18,6 +18,7 @@ export function createApp(store: IDataStore) {
 
   app.use((req, _res, next) => {
     (req as AppRequest).store = store;
+    if (sendMail) (req as AppRequest).sendMail = sendMail;
     next();
   });
 

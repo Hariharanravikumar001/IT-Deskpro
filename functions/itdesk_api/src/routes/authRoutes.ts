@@ -12,11 +12,14 @@ import {
 import { recordAudit } from '../services/auditService';
 import { initializeTenantDefaults } from '../services/starterService';
 import {
+  generateNumericOtp,
   generateOpaqueToken,
   hashPassword,
   sha256Hex,
+  signResetProofToken,
   signSessionToken,
   verifyPassword,
+  verifyResetProofToken,
 } from '../utils/crypto';
 
 export const authRouter = Router();
@@ -226,6 +229,123 @@ authRouter.post(
   }
 );
 
+authRouter.post(
+  '/google/check',
+  validateBody(z.object({ email: z.string().trim().email().toLowerCase() })),
+  async (req, res) => {
+    const appReq = req as AppRequest;
+    const { email } = req.body;
+    const users = await appReq.store.list<User>('Users', null, { filter: { email } });
+    const user = users[0];
+    sendSuccess(res, {
+      registered: Boolean(user && user.status === 'active'),
+      email,
+    });
+  }
+);
+
+authRouter.post(
+  '/google',
+  validateBody(z.object({ credential: z.string().min(20) })),
+  async (req, res) => {
+    const appReq = req as AppRequest;
+    const { credential } = req.body as { credential: string };
+
+    const verifyResp = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    ).catch(() => null);
+    if (!verifyResp || !verifyResp.ok) {
+      sendError(res, 401, 'INVALID_GOOGLE_TOKEN', 'Google ID token could not be verified.');
+      return;
+    }
+
+    const tokenInfo = (await verifyResp.json().catch(() => null)) as {
+      email?: string;
+      email_verified?: string;
+      name?: string;
+      aud?: string;
+    } | null;
+
+    if (!tokenInfo?.email || tokenInfo.email_verified !== 'true') {
+      sendError(res, 401, 'GOOGLE_EMAIL_UNVERIFIED', 'Google account email is not verified.');
+      return;
+    }
+    const configuredClientId = process.env.GOOGLE_CLIENT_ID;
+    if (configuredClientId && tokenInfo.aud !== configuredClientId) {
+      sendError(res, 401, 'GOOGLE_CLIENT_MISMATCH', 'Google token audience mismatch.');
+      return;
+    }
+
+    const normalizedEmail = tokenInfo.email.trim().toLowerCase();
+    const users = await appReq.store.list<User>('Users', null, {
+      filter: { email: normalizedEmail },
+    });
+    const user = users[0];
+
+    if (!user) {
+      sendSuccess(res, {
+        registered: false,
+        profile: {
+          email: normalizedEmail,
+          fullName: tokenInfo.name || normalizedEmail.split('@')[0],
+        },
+      });
+      return;
+    }
+
+    if (user.status !== 'active') {
+      sendError(res, 403, 'ACCOUNT_DISABLED', 'Your account has been deactivated. Contact your administrator.');
+      return;
+    }
+
+    const org = await appReq.store.findById<Organization>('Organizations', user.org_id);
+    if (!org) {
+      sendError(res, 404, 'ORG_NOT_FOUND', 'Organization not found.');
+      return;
+    }
+
+    await appReq.store.update('Users', user.ROWID, {
+      email_verified: true,
+      last_login_at: new Date().toISOString(),
+    });
+    await recordAudit(appReq.store, {
+      orgId: user.org_id,
+      actorId: user.ROWID,
+      actorEmail: user.email,
+      action: 'auth.google_login',
+      resourceType: 'User',
+      resourceId: user.ROWID,
+      ipAddress: req.ip,
+    });
+
+    const token = signSessionToken({
+      userId: user.ROWID,
+      orgId: user.org_id,
+      email: user.email,
+      role: user.role,
+    });
+
+    sendSuccess(res, {
+      registered: true,
+      token,
+      organization: org,
+      user: {
+        ROWID: user.ROWID,
+        org_id: user.org_id,
+        email: user.email,
+        full_name: user.full_name,
+        role: user.role,
+        department_id: user.department_id,
+        preferred_language: user.preferred_language || 'en',
+        email_verified: true,
+        mfa_enabled: user.mfa_enabled,
+        status: user.status,
+      },
+      roleDefinition: ROLE_DEFINITIONS[user.role],
+    });
+  }
+);
+
 authRouter.post('/logout', requireAuth(), async (req, res) => {
   const appReq = req as AppRequest;
   await recordAudit(appReq.store, {
@@ -247,19 +367,83 @@ authRouter.post(
     const { email } = req.body;
     const users = await appReq.store.list<User>('Users', null, { filter: { email } });
     const user = users[0];
-    let previewToken: string | undefined;
-    if (user) {
-      const resetToken = generateOpaqueToken();
-      await appReq.store.update('Users', user.ROWID, {
-        reset_token_hash: sha256Hex(resetToken),
-        reset_expires_at: new Date(Date.now() + 3600_000).toISOString(),
-      });
-      if (process.env.NODE_ENV !== 'production') previewToken = resetToken;
+    if (!user) {
+      sendError(res, 404, 'EMAIL_NOT_FOUND', 'No registered account matches this email address.');
+      return;
     }
-    sendSuccess(res, {
-      message: 'If an account matches that email, password reset instructions have been issued.',
-      reset_token_preview: previewToken,
+
+    const otp = generateNumericOtp();
+    await appReq.store.update('Users', user.ROWID, {
+      reset_token_hash: sha256Hex(`otp:${otp}`),
+      reset_expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
     });
+
+    let emailSent = false;
+    if (appReq.sendMail) {
+      emailSent = await appReq.sendMail({
+        to: user.email,
+        subject: 'ITDesk Pro – Your 6-Digit Password Reset OTP',
+        content: `Hello ${user.full_name},\n\nYour ITDesk Pro verification OTP is: ${otp}\n\nThis code expires in 10 minutes. If you did not request a password reset, please ignore this email.`,
+      });
+    }
+
+    await recordAudit(appReq.store, {
+      orgId: user.org_id,
+      actorId: user.ROWID,
+      actorEmail: user.email,
+      action: 'auth.password_otp_requested',
+      resourceType: 'User',
+      resourceId: user.ROWID,
+      details: { emailSent },
+    });
+
+    const showPreview = !emailSent && process.env.NODE_ENV !== 'production';
+    sendSuccess(res, {
+      email_verified_in_db: true,
+      email_sent: emailSent,
+      message: emailSent
+        ? `A 6-digit OTP has been emailed to ${user.email}.`
+        : 'Email verified in database and 6-digit OTP generated (configure CATALYST_MAIL_FROM for live email delivery).',
+      otp_preview: showPreview ? otp : undefined,
+    });
+  }
+);
+
+authRouter.post(
+  '/verify-reset-otp',
+  validateBody(
+    z.object({
+      email: z.string().trim().email().toLowerCase(),
+      otp: z.string().trim().regex(/^\d{6}$/, 'OTP must be a 6-digit code'),
+    })
+  ),
+  async (req, res) => {
+    const appReq = req as AppRequest;
+    const { email, otp } = req.body;
+    const users = await appReq.store.list<
+      User & { reset_token_hash?: string; reset_expires_at?: string }
+    >('Users', null, { filter: { email } });
+    const user = users[0];
+    if (
+      !user ||
+      user.reset_token_hash !== sha256Hex(`otp:${otp}`) ||
+      !user.reset_expires_at ||
+      user.reset_expires_at < new Date().toISOString()
+    ) {
+      sendError(res, 400, 'INVALID_OTP', 'The 6-digit OTP is invalid or has expired.');
+      return;
+    }
+
+    const resetSessionToken = signResetProofToken(user.ROWID, user.email);
+    await recordAudit(appReq.store, {
+      orgId: user.org_id,
+      actorId: user.ROWID,
+      actorEmail: user.email,
+      action: 'auth.password_otp_verified',
+      resourceType: 'User',
+      resourceId: user.ROWID,
+    });
+    sendSuccess(res, { verified: true, resetSessionToken });
   }
 );
 
@@ -268,26 +452,39 @@ authRouter.post(
   validateBody(
     z.object({
       email: z.string().trim().email().toLowerCase(),
-      token: z.string().min(8),
+      resetSessionToken: z.string().min(10).optional(),
+      otp: z.string().trim().regex(/^\d{6}$/).optional(),
       newPassword: z.string().min(8).max(128),
     })
   ),
   async (req, res) => {
     const appReq = req as AppRequest;
-    const { email, token, newPassword } = req.body;
+    const { email, resetSessionToken, otp, newPassword } = req.body;
     const users = await appReq.store.list<
       User & { reset_token_hash?: string; reset_expires_at?: string }
     >('Users', null, { filter: { email } });
     const user = users[0];
-    if (
-      !user ||
-      user.reset_token_hash !== sha256Hex(token) ||
-      !user.reset_expires_at ||
-      user.reset_expires_at < new Date().toISOString()
-    ) {
-      sendError(res, 400, 'INVALID_RESET_TOKEN', 'Reset token is invalid or expired.');
+    if (!user) {
+      sendError(res, 400, 'INVALID_RESET_TOKEN', 'Invalid password reset request.');
       return;
     }
+
+    const proof = resetSessionToken ? verifyResetProofToken(resetSessionToken) : null;
+    const proofValid = Boolean(
+      proof && String(proof.userId) === String(user.ROWID) && proof.email === user.email
+    );
+    const otpValid = Boolean(
+      otp &&
+        user.reset_token_hash === sha256Hex(`otp:${otp}`) &&
+        user.reset_expires_at &&
+        user.reset_expires_at >= new Date().toISOString()
+    );
+
+    if (!proofValid && !otpValid) {
+      sendError(res, 400, 'OTP_VERIFICATION_REQUIRED', 'Verify your 6-digit email OTP before changing the password.');
+      return;
+    }
+
     await appReq.store.update('Users', user.ROWID, {
       password_hash: hashPassword(newPassword),
       reset_token_hash: '',

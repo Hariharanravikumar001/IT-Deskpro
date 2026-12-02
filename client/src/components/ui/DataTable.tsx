@@ -94,8 +94,8 @@ export function DataTable<T>({
       {paged.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
+        <div className="table-wrap table-responsive">
+          <table className="data-table table table-hover align-middle mb-0">
             <thead>
               <tr>
                 {columns.map((col) => (

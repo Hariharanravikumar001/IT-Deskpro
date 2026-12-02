@@ -11,14 +11,20 @@ export class ApiError extends Error {
 }
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem('itdesk_token');
+  if (typeof window === 'undefined' || typeof window.localStorage?.getItem !== 'function') {
+    return null;
+  }
+  return window.localStorage.getItem('itdesk_token');
 }
 
 export function setStoredToken(token: string | null): void {
+  if (typeof window === 'undefined' || typeof window.localStorage?.setItem !== 'function') {
+    return;
+  }
   if (token) {
-    localStorage.setItem('itdesk_token', token);
+    window.localStorage.setItem('itdesk_token', token);
   } else {
-    localStorage.removeItem('itdesk_token');
+    window.localStorage.removeItem('itdesk_token');
   }
 }
 

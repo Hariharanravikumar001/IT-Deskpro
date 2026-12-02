@@ -38,6 +38,60 @@ export function generateOpaqueToken(): string {
   return crypto.randomBytes(24).toString('hex');
 }
 
+export function generateNumericOtp(): string {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+export function signResetProofToken(userId: string, email: string): string {
+  const payload = {
+    userId,
+    email,
+    purpose: 'password_reset_otp',
+    exp: Math.floor(Date.now() / 1000) + 600,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(encoded)
+    .digest('base64url');
+  return `${encoded}.${signature}`;
+}
+
+export function verifyResetProofToken(token: string): { userId: string; email: string } | null {
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(encoded)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as {
+      userId?: string;
+      email?: string;
+      purpose?: string;
+      exp?: number;
+    };
+    if (
+      parsed.purpose !== 'password_reset_otp' ||
+      !parsed.userId ||
+      !parsed.email ||
+      !parsed.exp ||
+      parsed.exp < Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+    return { userId: parsed.userId, email: parsed.email };
+  } catch {
+    return null;
+  }
+}
+
 export interface SessionPayload {
   userId: string;
   orgId: string;

@@ -1,0 +1,10 @@
+{
+  "deployment": {
+    "name": "itdesk_api",
+    "stack": "node20",
+    "type": "advancedio"
+  },
+  "execution": {
+    "main": "dist/functions/itdesk_api/src/index.js"
+  }
+}

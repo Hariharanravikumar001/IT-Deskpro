@@ -1,0 +1,10 @@
+{
+  "deployment": {
+    "name": "itdesk_cron",
+    "stack": "node20",
+    "type": "cron"
+  },
+  "execution": {
+    "main": "index.js"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "itdeskpro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ITDesk Pro - Enterprise IT Service Management & Infrastructure Support Platform on Zoho Catalyst",
+  "scripts": {
+    "install:all": "npm install --prefix functions/itdesk_api && npm install --prefix client",
+    "dev:api": "npm run dev --prefix functions/itdesk_api",
+    "dev:client": "npm run dev --prefix client",
+    "build:api": "npm run build --prefix functions/itdesk_api",
+    "build:client": "npm run build --prefix client",
+    "build": "npm run build:api && npm run build:client",
+    "typecheck": "npm run typecheck --prefix functions/itdesk_api && npm run typecheck --prefix client",
+    "test": "npm test --prefix functions/itdesk_api && npm test --prefix client"
+  }
+}

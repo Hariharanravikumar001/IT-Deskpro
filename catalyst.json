@@ -1,0 +1,20 @@
+{
+  "functions": {
+    "targets": [
+      "itdesk_api",
+      "itdesk_cron"
+    ],
+    "ignore": [
+      "**/node_modules/**",
+      "**/.git/**",
+      "**/tests/**"
+    ],
+    "source": "functions"
+  },
+  "client": {
+    "source": "client/dist"
+  },
+  "apig": {
+    "enabled": false
+  }
+}

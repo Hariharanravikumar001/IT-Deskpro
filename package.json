@@ -11,6 +11,7 @@
     "build:client": "npm run build --prefix client",
     "build": "npm run build:api && npm run build:client",
     "typecheck": "npm run typecheck --prefix functions/itdesk_api && npm run typecheck --prefix client",
-    "test": "npm test --prefix functions/itdesk_api && npm test --prefix client"
+    "test": "npm test --prefix functions/itdesk_api && npm test --prefix client",
+    "deploy:catalyst": "node scripts/catalyst-sync-deploy.mjs"
   }
 }
